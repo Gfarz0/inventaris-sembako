@@ -1,0 +1,39 @@
+{% extends "base.html" %}
+{% block title %}Tambah Barang{% endblock %}
+
+{% block content %}
+<h1>Tambah Barang</h1>
+
+{% if error %}
+<p class="error">{{ error }}</p>
+{% endif %}
+
+<form method="post" class="form">
+    <label>Kode barang
+        <input type="text" name="kode" value="{{ form.get('kode', '') }}" required>
+    </label>
+    <label>Nama barang
+        <input type="text" name="nama" value="{{ form.get('nama', '') }}" required>
+    </label>
+    <label>Kategori
+        <input type="text" name="kategori" value="{{ form.get('kategori', '') }}">
+    </label>
+    <label>Satuan (misal: karung, dus, pak)
+        <input type="text" name="satuan" value="{{ form.get('satuan', '') }}" required>
+    </label>
+    <label>Harga beli
+        <input type="number" name="harga_beli" min="0" value="{{ form.get('harga_beli', 0) }}" required>
+    </label>
+    <label>Harga jual
+        <input type="number" name="harga_jual" min="0" value="{{ form.get('harga_jual', 0) }}" required>
+    </label>
+    <label>Stok awal
+        <input type="number" name="stok" min="0" value="{{ form.get('stok', 0) }}" required>
+    </label>
+    <label>Stok minimum (batas "menipis")
+        <input type="number" name="stok_minimum" min="0" value="{{ form.get('stok_minimum', 5) }}" required>
+    </label>
+    <button type="submit">Simpan</button>
+    <a href="/barang">Batal</a>
+</form>
+{% endblock %}
