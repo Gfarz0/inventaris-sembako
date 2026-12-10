@@ -1,0 +1,42 @@
+{% extends "base.html" %}
+{% block title %}Daftar Barang{% endblock %}
+
+{% block content %}
+<h1>Daftar Barang</h1>
+<table>
+    <thead>
+        <tr>
+            <th>Kode</th>
+            <th>Nama</th>
+            <th>Kategori</th>
+            <th>Satuan</th>
+            <th class="angka">Harga Beli</th>
+            <th class="angka">Harga Jual</th>
+            <th class="angka">Stok</th>
+            <th>Status</th>
+        </tr>
+    </thead>
+    <tbody>
+        {% for b in daftar %}
+        <tr>
+            <td>{{ b["kode"] }}</td>
+            <td>{{ b["nama"] }}</td>
+            <td>{{ b["kategori"] }}</td>
+            <td>{{ b["satuan"] }}</td>
+            <td class="angka">{{ b["harga_beli"] | rupiah }}</td>
+            <td class="angka">{{ b["harga_jual"] | rupiah }}</td>
+            <td class="angka">{{ b["stok"] }}</td>
+            <td>
+                {% if b["stok"] == 0 %}
+                    <span class="badge habis">Habis</span>
+                {% elif b["stok"] <= b["stok_minimum"] %}
+                    <span class="badge menipis">Menipis</span>
+                {% else %}
+                    <span class="badge aman">Aman</span>
+                {% endif %}
+            </td>
+        </tr>
+        {% endfor %}
+    </tbody>
+</table>
+{% endblock %}
