@@ -9,6 +9,29 @@ app = Flask(__name__)
 
 JUMLAH_BARIS = 5
 
+KONFIG = {
+    "beli": {
+        "awalan": "BL",
+        "judul": "Nota Pembelian (Barang Masuk)",
+        "label_mitra": "Supplier / distributor",
+        "label_harga": "Harga beli satuan (Rp) - kosongkan untuk memakai harga beli di data barang",
+        "pesan_mitra": "Nama supplier wajib diisi.",
+        "kolom_harga": "harga_beli",
+    },
+    "jual": {
+        "awalan": "JL",
+        "judul": "Nota Penjualan (Barang Keluar)",
+        "label_mitra": "Asal pembeli (nama toko / warung / ruko)",
+        "label_harga": "Harga jual satuan (Rp) - kosongkan untuk memakai harga jual di data barang",
+        "pesan_mitra": "Asal pembeli wajib diisi.",
+        "kolom_harga": "harga_jual",
+    },
+}
+
+
+class StokTidakCukup(Exception):
+    """Dilempar saat jumlah yang dijual melebihi stok."""
+
 
 @app.template_filter("rupiah")
 def rupiah(nilai):
@@ -160,7 +183,7 @@ def baris_dari_form(form):
     return baris
 
 
-def baca_item_nota(form, id_valid):
+def baca_item_nota(form, barang_map, kolom_harga):
     """Baca dan periksa baris barang. Mengembalikan (item, pesan_error)."""
     item = []
     for bid, jml, hrg in zip(
@@ -169,13 +192,17 @@ def baca_item_nota(form, id_valid):
         if not bid:
             continue
         try:
-            bid, jml, hrg = int(bid), int(jml), int(hrg)
+            bid = int(bid)
+            jml = int(jml)
+            hrg = int(hrg) if hrg.strip() else None
         except ValueError:
             return [], "Jumlah dan harga harus berupa angka bulat."
-        if bid not in id_valid:
+        if bid not in barang_map:
             return [], "Barang yang dipilih tidak valid."
         if jml <= 0:
             return [], "Jumlah harus lebih dari 0."
+        if hrg is None:
+            hrg = barang_map[bid][kolom_harga]
         if hrg < 0:
             return [], "Harga tidak boleh negatif."
         item.append({
@@ -187,13 +214,60 @@ def baca_item_nota(form, id_valid):
     return item, None
 
 
-@app.route("/transaksi/beli", methods=["GET", "POST"])
-def transaksi_beli():
+def simpan_nota(conn, jenis, tanggal, mitra, item):
+    """Simpan nota, detail, dan perubahan stok dalam SATU transaksi."""
+    awalan = KONFIG[jenis]["awalan"]
+    with conn:
+        # Kunci database selama pengecekan dan penyimpanan.
+        conn.execute("BEGIN IMMEDIATE")
+
+        if jenis == "jual":
+            kebutuhan = {}
+            for i in item:
+                kebutuhan[i["barang_id"]] = (
+                    kebutuhan.get(i["barang_id"], 0) + i["jumlah"]
+                )
+            for bid, qty in kebutuhan.items():
+                row = conn.execute(
+                    "SELECT nama, stok FROM barang WHERE id = ?", (bid,)
+                ).fetchone()
+                if row["stok"] < qty:
+                    raise StokTidakCukup(
+                        f"Stok {row['nama']} tidak cukup: "
+                        f"tersedia {row['stok']}, diminta {qty}."
+                    )
+
+        no_nota = buat_nomor_nota(conn, awalan, tanggal)
+        total = sum(i["subtotal"] for i in item)
+        cur = conn.execute(
+            """INSERT INTO nota (no_nota, jenis, tanggal, mitra, total)
+               VALUES (?, ?, ?, ?, ?)""",
+            (no_nota, jenis, tanggal, mitra, total),
+        )
+        nota_id = cur.lastrowid
+
+        for i in item:
+            conn.execute(
+                """INSERT INTO detail_nota
+                   (nota_id, barang_id, jumlah, harga_satuan, subtotal)
+                   VALUES (?, ?, ?, ?, ?)""",
+                (nota_id, i["barang_id"], i["jumlah"], i["harga"], i["subtotal"]),
+            )
+            perubahan = i["jumlah"] if jenis == "beli" else -i["jumlah"]
+            conn.execute(
+                "UPDATE barang SET stok = stok + ? WHERE id = ?",
+                (perubahan, i["barang_id"]),
+            )
+    return nota_id
+
+
+def proses_transaksi(jenis):
+    konf = KONFIG[jenis]
     conn = get_db()
     daftar = conn.execute(
         "SELECT * FROM barang WHERE aktif = 1 ORDER BY nama"
     ).fetchall()
-    id_valid = {b["id"] for b in daftar}
+    barang_map = {b["id"]: b for b in daftar}
     error = None
     form = {}
 
@@ -201,10 +275,10 @@ def transaksi_beli():
         form = request.form
         tanggal = form.get("tanggal", "").strip()
         mitra = form.get("mitra", "").strip()
-        item, error = baca_item_nota(form, id_valid)
+        item, error = baca_item_nota(form, barang_map, konf["kolom_harga"])
 
         if error is None and not mitra:
-            error = "Nama supplier wajib diisi."
+            error = konf["pesan_mitra"]
         if error is None:
             try:
                 datetime.strptime(tanggal, "%Y-%m-%d")
@@ -213,27 +287,9 @@ def transaksi_beli():
 
         if error is None:
             try:
-                with conn:
-                    no_nota = buat_nomor_nota(conn, "BL", tanggal)
-                    total = sum(i["subtotal"] for i in item)
-                    cur = conn.execute(
-                        """INSERT INTO nota (no_nota, jenis, tanggal, mitra, total)
-                           VALUES (?, 'beli', ?, ?, ?)""",
-                        (no_nota, tanggal, mitra, total),
-                    )
-                    nota_id = cur.lastrowid
-                    for i in item:
-                        conn.execute(
-                            """INSERT INTO detail_nota
-                               (nota_id, barang_id, jumlah, harga_satuan, subtotal)
-                               VALUES (?, ?, ?, ?, ?)""",
-                            (nota_id, i["barang_id"], i["jumlah"],
-                             i["harga"], i["subtotal"]),
-                        )
-                        conn.execute(
-                            "UPDATE barang SET stok = stok + ? WHERE id = ?",
-                            (i["jumlah"], i["barang_id"]),
-                        )
+                nota_id = simpan_nota(conn, jenis, tanggal, mitra, item)
+            except StokTidakCukup as e:
+                error = str(e)
             except sqlite3.Error:
                 error = "Nota gagal disimpan, silakan coba lagi."
             else:
@@ -243,13 +299,23 @@ def transaksi_beli():
     conn.close()
     return render_template(
         "transaksi_form.html",
-        judul="Nota Pembelian (Barang Masuk)",
-        label_mitra="Supplier / distributor",
-        label_harga="Harga beli satuan (Rp)",
+        judul=konf["judul"],
+        label_mitra=konf["label_mitra"],
+        label_harga=konf["label_harga"],
         daftar=daftar, error=error, form=form,
         baris=baris_dari_form(request.form),
         hari_ini=date.today().isoformat(),
     )
+
+
+@app.route("/transaksi/beli", methods=["GET", "POST"])
+def transaksi_beli():
+    return proses_transaksi("beli")
+
+
+@app.route("/transaksi/jual", methods=["GET", "POST"])
+def transaksi_jual():
+    return proses_transaksi("jual")
 
 
 @app.route("/nota/<int:nota_id>")
