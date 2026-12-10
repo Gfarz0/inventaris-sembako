@@ -1,0 +1,52 @@
+{% extends "base.html" %}
+{% block title %}{{ judul }}{% endblock %}
+
+{% block content %}
+<h1>{{ judul }}</h1>
+
+{% if error %}
+<p class="error">{{ error }}</p>
+{% endif %}
+
+<form method="post" class="form form-lebar">
+    <label>{{ label_mitra }}
+        <input type="text" name="mitra" value="{{ form.get('mitra', '') }}" required>
+    </label>
+    <label>Tanggal
+        <input type="date" name="tanggal" value="{{ form.get('tanggal', hari_ini) }}" required>
+    </label>
+
+    <table>
+        <thead>
+            <tr>
+                <th>Barang</th>
+                <th>Jumlah</th>
+                <th>{{ label_harga }}</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for r in baris %}
+            <tr>
+                <td>
+                    <select name="barang_id">
+                        <option value="">-- pilih barang --</option>
+                        {% for b in daftar %}
+                        <option value="{{ b['id'] }}"
+                            {% if r.barang_id == b['id']|string %}selected{% endif %}>
+                            {{ b['kode'] }} - {{ b['nama'] }} (stok {{ b['stok'] }} {{ b['satuan'] }})
+                        </option>
+                        {% endfor %}
+                    </select>
+                </td>
+                <td><input type="number" name="jumlah" min="1" value="{{ r.jumlah }}"></td>
+                <td><input type="number" name="harga" min="0" value="{{ r.harga }}"></td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+
+    <p>Isi minimal satu baris. Baris yang dikosongkan diabaikan.</p>
+    <button type="submit">Simpan Nota</button>
+    <a href="/barang">Batal</a>
+</form>
+{% endblock %}

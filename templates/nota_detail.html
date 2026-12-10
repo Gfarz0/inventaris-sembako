@@ -1,0 +1,43 @@
+{% extends "base.html" %}
+{% block title %}Nota {{ nota['no_nota'] }}{% endblock %}
+
+{% block content %}
+<h1>Nota {{ 'Pembelian' if nota['jenis'] == 'beli' else 'Penjualan' }}</h1>
+<p>
+    No. nota: <strong>{{ nota['no_nota'] }}</strong><br>
+    Tanggal: {{ nota['tanggal'] }}<br>
+    {{ 'Supplier' if nota['jenis'] == 'beli' else 'Pembeli' }}: {{ nota['mitra'] }}
+</p>
+
+<table>
+    <thead>
+        <tr>
+            <th>Kode</th>
+            <th>Nama</th>
+            <th>Satuan</th>
+            <th class="angka">Jumlah</th>
+            <th class="angka">Harga Satuan</th>
+            <th class="angka">Subtotal</th>
+        </tr>
+    </thead>
+    <tbody>
+        {% for d in detail %}
+        <tr>
+            <td>{{ d['kode'] }}</td>
+            <td>{{ d['nama'] }}</td>
+            <td>{{ d['satuan'] }}</td>
+            <td class="angka">{{ d['jumlah'] }}</td>
+            <td class="angka">{{ d['harga_satuan'] | rupiah }}</td>
+            <td class="angka">{{ d['subtotal'] | rupiah }}</td>
+        </tr>
+        {% endfor %}
+    </tbody>
+    <tfoot>
+        <tr>
+            <th colspan="5" class="angka">Total</th>
+            <th class="angka">{{ nota['total'] | rupiah }}</th>
+        </tr>
+    </tfoot>
+</table>
+<p><a href="/barang">Kembali ke daftar barang</a></p>
+{% endblock %}

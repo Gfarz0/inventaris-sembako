@@ -5,6 +5,8 @@
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>{% block title %}Inventaris Sembako{% endblock %}</title>
     <style>
+        .form.form-lebar { max-width: 820px; }
+        .form select { width: 100%; padding: 8px; }
         .aksi a { color: #1f4e79; margin-right: 8px; }
         .aksi form { display: inline; }
         .link-bahaya { background: none; border: 0; color: #c0392b; cursor: pointer; padding: 0; font-size: 1em; }
@@ -30,6 +32,7 @@
 </head>
 <body>
     <nav>
+        <a href="/transaksi/beli">Beli</a>
         <a href="/barang">Barang</a>
     </nav>
     <main>
