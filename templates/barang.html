@@ -15,6 +15,7 @@
             <th class="angka">Harga Jual</th>
             <th class="angka">Stok</th>
             <th>Status</th>
+            <th>Aksi</th>
         </tr>
     </thead>
     <tbody>
@@ -35,6 +36,13 @@
                 {% else %}
                     <span class="badge aman">Aman</span>
                 {% endif %}
+            </td>
+            <td class="aksi">
+                <a href="/barang/{{ b['id'] }}/ubah">Ubah</a>
+                <form method="post" action="/barang/{{ b['id'] }}/nonaktif"
+                      onsubmit="return confirm('Nonaktifkan barang ini?');">
+                    <button type="submit" class="link-bahaya">Nonaktifkan</button>
+                </form>
             </td>
         </tr>
         {% endfor %}

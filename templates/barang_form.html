@@ -1,22 +1,28 @@
 {% extends "base.html" %}
-{% block title %}Tambah Barang{% endblock %}
+{% block title %}{{ judul }}{% endblock %}
 
 {% block content %}
-<h1>Tambah Barang</h1>
+<h1>{{ judul }}</h1>
 
 {% if error %}
 <p class="error">{{ error }}</p>
 {% endif %}
 
 <form method="post" class="form">
+    {% if mode == "ubah" %}
+    <label>Kode barang (tidak bisa diubah)
+        <input type="text" value="{{ kode_tetap }}" disabled>
+    </label>
+    {% else %}
     <label>Kode barang
         <input type="text" name="kode" value="{{ form.get('kode', '') }}" required>
     </label>
+    {% endif %}
     <label>Nama barang
         <input type="text" name="nama" value="{{ form.get('nama', '') }}" required>
     </label>
     <label>Kategori
-        <input type="text" name="kategori" value="{{ form.get('kategori', '') }}">
+        <input type="text" name="kategori" value="{{ form.get('kategori', '') or '' }}">
     </label>
     <label>Satuan (misal: karung, dus, pak)
         <input type="text" name="satuan" value="{{ form.get('satuan', '') }}" required>
@@ -27,9 +33,14 @@
     <label>Harga jual
         <input type="number" name="harga_jual" min="0" value="{{ form.get('harga_jual', 0) }}" required>
     </label>
+    {% if mode == "tambah" %}
     <label>Stok awal
         <input type="number" name="stok" min="0" value="{{ form.get('stok', 0) }}" required>
     </label>
+    {% else %}
+    <p>Stok saat ini: <strong>{{ stok_sekarang }}</strong>
+       (berubah lewat nota beli dan jual)</p>
+    {% endif %}
     <label>Stok minimum (batas "menipis")
         <input type="number" name="stok_minimum" min="0" value="{{ form.get('stok_minimum', 5) }}" required>
     </label>
