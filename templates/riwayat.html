@@ -1,0 +1,74 @@
+{% extends "base.html" %}
+{% block title %}Riwayat Nota{% endblock %}
+
+{% block content %}
+<h1>Riwayat dan Rekap</h1>
+
+{% if error %}
+<p class="error">{{ error }}</p>
+{% endif %}
+
+<form method="get" class="filter">
+    <label>Jenis
+        <select name="jenis">
+            <option value="" {% if jenis == '' %}selected{% endif %}>Semua</option>
+            <option value="jual" {% if jenis == 'jual' %}selected{% endif %}>Penjualan</option>
+            <option value="beli" {% if jenis == 'beli' %}selected{% endif %}>Pembelian</option>
+        </select>
+    </label>
+    <label>Dari tanggal
+        <input type="date" name="dari" value="{{ dari }}">
+    </label>
+    <label>Sampai tanggal
+        <input type="date" name="sampai" value="{{ sampai }}">
+    </label>
+    <button type="submit">Terapkan</button>
+    <a href="/riwayat">Reset</a>
+</form>
+
+<div class="rekap">
+    <div class="kartu">
+        Total penjualan ({{ rekap['jual']['jumlah_nota'] }} nota)
+        <div class="nilai">{{ rekap['jual']['total'] | rupiah }}</div>
+    </div>
+    <div class="kartu">
+        Total pembelian ({{ rekap['beli']['jumlah_nota'] }} nota)
+        <div class="nilai">{{ rekap['beli']['total'] | rupiah }}</div>
+    </div>
+    <div class="kartu">
+        Selisih (penjualan - pembelian)
+        <div class="nilai">{{ selisih | rupiah }}</div>
+    </div>
+</div>
+
+<table>
+    <thead>
+        <tr>
+            <th>No. Nota</th>
+            <th>Tanggal</th>
+            <th>Jenis</th>
+            <th>Supplier / Pembeli</th>
+            <th class="angka">Total</th>
+        </tr>
+    </thead>
+    <tbody>
+        {% for n in daftar %}
+        <tr>
+            <td><a href="/nota/{{ n['id'] }}">{{ n['no_nota'] }}</a></td>
+            <td>{{ n['tanggal'] }}</td>
+            <td>
+                {% if n['jenis'] == 'jual' %}
+                    <span class="badge badge-jual">Penjualan</span>
+                {% else %}
+                    <span class="badge badge-beli">Pembelian</span>
+                {% endif %}
+            </td>
+            <td>{{ n['mitra'] }}</td>
+            <td class="angka">{{ n['total'] | rupiah }}</td>
+        </tr>
+        {% else %}
+        <tr><td colspan="5">Tidak ada nota pada filter ini.</td></tr>
+        {% endfor %}
+    </tbody>
+</table>
+{% endblock %}

@@ -5,6 +5,15 @@
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>{% block title %}Inventaris Sembako{% endblock %}</title>
     <style>
+        .badge-jual { background: #27ae60; }
+        .badge-beli { background: #1f4e79; }
+        .rekap { display: flex; gap: 12px; flex-wrap: wrap; margin: 16px 0; }
+        .kartu { flex: 1; min-width: 200px; background: #fff; padding: 14px 18px; border-left: 4px solid #1f4e79; }
+        .kartu .nilai { font-size: 22px; font-weight: bold; margin-top: 6px; }
+        .filter { display: flex; gap: 12px; align-items: flex-end; flex-wrap: wrap; background: #fff; padding: 12px 16px; }
+        .filter label { font-weight: bold; }
+        .filter input, .filter select { display: block; padding: 6px; margin-top: 4px; }
+        .filter button { padding: 8px 16px; background: #1f4e79; color: #fff; border: 0; cursor: pointer; }
         .form.form-lebar { max-width: 820px; }
         .form select { width: 100%; padding: 8px; }
         .aksi a { color: #1f4e79; margin-right: 8px; }
@@ -34,6 +43,7 @@
     <nav>
         <a href="/transaksi/beli">Beli</a>
         <a href="/transaksi/jual">Jual</a>
+        <a href="/riwayat">Riwayat</a>
         <a href="/barang">Barang</a>
     </nav>
     <main>

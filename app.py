@@ -337,5 +337,66 @@ def nota_detail(nota_id):
     return render_template("nota_detail.html", nota=nota, detail=detail)
 
 
+@app.route("/riwayat")
+def riwayat():
+    jenis = request.args.get("jenis", "")
+    dari = request.args.get("dari", "").strip()
+    sampai = request.args.get("sampai", "").strip()
+    error = None
+
+    if jenis not in ("", "beli", "jual"):
+        jenis = ""
+    for nilai in (dari, sampai):
+        if nilai:
+            try:
+                datetime.strptime(nilai, "%Y-%m-%d")
+            except ValueError:
+                error = "Format tanggal tidak valid, filter tanggal diabaikan."
+    if error:
+        dari = sampai = ""
+
+    # Bagian query di bawah hanya berisi teks tetap; semua nilai dari pengguna dimasukkan lewat tanda tanya (?) agar aman dari SQL injection.
+    kondisi_tanggal = []
+    params_tanggal = []
+    if dari:
+        kondisi_tanggal.append("tanggal >= ?")
+        params_tanggal.append(dari)
+    if sampai:
+        kondisi_tanggal.append("tanggal <= ?")
+        params_tanggal.append(sampai)
+    where_tanggal = "".join(" AND " + k for k in kondisi_tanggal)
+
+    conn = get_db()
+    baris_rekap = conn.execute(
+        "SELECT jenis, COUNT(*) AS jumlah_nota, COALESCE(SUM(total), 0) AS total "
+        "FROM nota WHERE 1 = 1" + where_tanggal + " GROUP BY jenis",
+        params_tanggal,
+    ).fetchall()
+
+    rekap = {
+        "beli": {"jumlah_nota": 0, "total": 0},
+        "jual": {"jumlah_nota": 0, "total": 0},
+    }
+    for r in baris_rekap:
+        rekap[r["jenis"]] = {"jumlah_nota": r["jumlah_nota"], "total": r["total"]}
+    selisih = rekap["jual"]["total"] - rekap["beli"]["total"]
+
+    where_daftar = "WHERE 1 = 1" + where_tanggal
+    params_daftar = list(params_tanggal)
+    if jenis:
+        where_daftar += " AND jenis = ?"
+        params_daftar.append(jenis)
+    daftar = conn.execute(
+        "SELECT * FROM nota " + where_daftar + " ORDER BY tanggal DESC, id DESC",
+        params_daftar,
+    ).fetchall()
+    conn.close()
+
+    return render_template(
+        "riwayat.html", daftar=daftar, rekap=rekap, selisih=selisih,
+        jenis=jenis, dari=dari, sampai=sampai, error=error,
+    )
+
+
 if __name__ == "__main__":
     app.run(debug=True)
