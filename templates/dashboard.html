@@ -1,0 +1,76 @@
+{% extends "base.html" %}
+{% block title %}Dashboard{% endblock %}
+
+{% block content %}
+<h1>Dashboard</h1>
+
+<div class="rekap">
+    <div class="kartu">
+        Jenis barang aktif
+        <div class="nilai">{{ ringkas['jenis'] }}</div>
+    </div>
+    <div class="kartu">
+        Nilai persediaan (harga beli)
+        <div class="nilai">{{ ringkas['nilai'] | rupiah }}</div>
+    </div>
+    <div class="kartu">
+        Penjualan hari ini
+        <div class="nilai">{{ penjualan['hari_ini'] | rupiah }}</div>
+    </div>
+    <div class="kartu">
+        Penjualan bulan ini
+        <div class="nilai">{{ penjualan['bulan_ini'] | rupiah }}</div>
+    </div>
+    <div class="kartu bahaya">
+        Barang habis
+        <div class="nilai">{{ ringkas['habis'] }}</div>
+    </div>
+    <div class="kartu waspada">
+        Stok menipis
+        <div class="nilai">{{ ringkas['menipis'] }}</div>
+    </div>
+</div>
+
+{% if peringatan %}
+<div class="peringatan">
+    <strong>Perlu perhatian</strong>
+    <ul>
+        {% for p in peringatan %}
+        <li>
+            {% if p['stok'] == 0 %}
+                <span class="badge habis">Habis</span>
+            {% else %}
+                <span class="badge menipis">Menipis</span>
+            {% endif %}
+            {{ p['kode'] }} - {{ p['nama'] }}:
+            stok {{ p['stok'] }} {{ p['satuan'] }} (minimum {{ p['stok_minimum'] }})
+        </li>
+        {% endfor %}
+    </ul>
+    <a href="/transaksi/beli">Buat nota pembelian</a>
+</div>
+{% else %}
+<div class="peringatan">Semua stok dalam kondisi aman.</div>
+{% endif %}
+
+<h2>Stok per barang</h2>
+<div class="grafik">
+    {% for g in grafik %}
+        {% if g['stok'] == 0 %}
+            {% set kelas = 'habis' %}
+        {% elif g['stok'] <= g['stok_minimum'] %}
+            {% set kelas = 'menipis' %}
+        {% else %}
+            {% set kelas = 'aman' %}
+        {% endif %}
+    <div class="baris-grafik">
+        <div class="label">{{ g['nama'] }}</div>
+        <div class="batang">
+            <div class="bar {{ kelas }}"
+                 style="width: {{ (g['stok'] / stok_maks * 100) | round(1) }}%"></div>
+        </div>
+        <div class="nilai-bar">{{ g['stok'] }}</div>
+    </div>
+    {% endfor %}
+</div>
+{% endblock %}

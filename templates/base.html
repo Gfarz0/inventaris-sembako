@@ -5,6 +5,15 @@
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>{% block title %}Inventaris Sembako{% endblock %}</title>
     <style>
+        .kartu.bahaya { border-left-color: #c0392b; }
+        .kartu.waspada { border-left-color: #e67e22; }
+        .peringatan { background: #fff; padding: 12px 18px; margin-bottom: 16px; }
+        .grafik { background: #fff; padding: 12px 18px; }
+        .baris-grafik { display: flex; align-items: center; margin: 6px 0; }
+        .baris-grafik .label { width: 200px; }
+        .baris-grafik .batang { flex: 1; background: #eef1f4; }
+        .baris-grafik .nilai-bar { width: 50px; text-align: right; font-weight: bold; }
+        .bar { height: 18px; }
         .badge-jual { background: #27ae60; }
         .badge-beli { background: #1f4e79; }
         .rekap { display: flex; gap: 12px; flex-wrap: wrap; margin: 16px 0; }
@@ -41,6 +50,7 @@
 </head>
 <body>
     <nav>
+        <a href="/">Dashboard</a>
         <a href="/transaksi/beli">Beli</a>
         <a href="/transaksi/jual">Jual</a>
         <a href="/riwayat">Riwayat</a>

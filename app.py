@@ -66,8 +66,45 @@ def validasi_barang(form, baru):
 
 
 @app.route("/")
-def index():
-    return redirect(url_for("barang"))
+def dashboard():
+    conn = get_db()
+
+    ringkas = conn.execute(
+        """SELECT COUNT(*) AS jenis,
+                  COALESCE(SUM(CASE WHEN stok = 0 THEN 1 ELSE 0 END), 0) AS habis,
+                  COALESCE(SUM(CASE WHEN stok > 0 AND stok <= stok_minimum
+                                    THEN 1 ELSE 0 END), 0) AS menipis,
+                  COALESCE(SUM(stok * harga_beli), 0) AS nilai
+           FROM barang WHERE aktif = 1"""
+    ).fetchone()
+
+    hari_ini = date.today().isoformat()
+    bulan_ini = hari_ini[:7]
+    penjualan = conn.execute(
+        """SELECT COALESCE(SUM(CASE WHEN tanggal = ? THEN total END), 0) AS hari_ini,
+                  COALESCE(SUM(CASE WHEN substr(tanggal, 1, 7) = ? THEN total END), 0)
+                      AS bulan_ini
+           FROM nota WHERE jenis = 'jual'""",
+        (hari_ini, bulan_ini),
+    ).fetchone()
+
+    peringatan = conn.execute(
+        """SELECT kode, nama, satuan, stok, stok_minimum FROM barang
+           WHERE aktif = 1 AND stok <= stok_minimum
+           ORDER BY stok, nama"""
+    ).fetchall()
+
+    grafik = conn.execute(
+        """SELECT nama, stok, stok_minimum FROM barang
+           WHERE aktif = 1 ORDER BY stok DESC, nama"""
+    ).fetchall()
+    conn.close()
+
+    stok_maks = max([g["stok"] for g in grafik], default=0) or 1
+    return render_template(
+        "dashboard.html", ringkas=ringkas, penjualan=penjualan,
+        peringatan=peringatan, grafik=grafik, stok_maks=stok_maks,
+    )
 
 
 @app.route("/barang")
