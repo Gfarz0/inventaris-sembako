@@ -1,11 +1,13 @@
 import sqlite3
+import os
 from datetime import date, datetime
 
 from flask import Flask, abort, redirect, render_template, request, url_for
 
-from database import get_db
+from database import get_db, init_db
 
 app = Flask(__name__)
+init_db()
 
 JUMLAH_BARIS = 5
 
@@ -436,4 +438,4 @@ def riwayat():
 
 
 if __name__ == "__main__":
-    app.run(debug=True)
+    app.run(host=os.environ.get("APP_HOST", "127.0.0.1"), port=5000, debug=True)

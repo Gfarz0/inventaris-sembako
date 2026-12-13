@@ -1,6 +1,7 @@
+import os
 import sqlite3
 
-DATABASE = "inventaris.db"
+DATABASE = os.environ.get("DATABASE_PATH", "inventaris.db")
 
 
 def get_db():
