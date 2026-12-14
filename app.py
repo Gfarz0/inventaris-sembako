@@ -5,8 +5,15 @@ from datetime import date, datetime
 from flask import Flask, abort, redirect, render_template, request, url_for
 
 from database import get_db, init_db
+from config import DEBUG, SECRET_KEY
 
 app = Flask(__name__)
+
+if len(SECRET_KEY) < 32:
+    raise RuntimeError(
+        "SECRET_KEY belum diatur atau terlalu pendek. Lihat .env.example."
+    )
+app.secret_key = SECRET_KEY
 init_db()
 
 JUMLAH_BARIS = 5
@@ -438,4 +445,4 @@ def riwayat():
 
 
 if __name__ == "__main__":
-    app.run(host=os.environ.get("APP_HOST", "127.0.0.1"), port=5000, debug=True)
+    app.run(host=os.environ.get("APP_HOST", "127.0.0.1"), port=5000, debug=DEBUG)
