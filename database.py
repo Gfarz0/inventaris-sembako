@@ -53,6 +53,15 @@ def init_db():
         harga_satuan INTEGER NOT NULL,
         subtotal INTEGER NOT NULL
     );
+
+    CREATE TABLE IF NOT EXISTS log_aktivitas (
+        id INTEGER PRIMARY KEY AUTOINCREMENT,
+        waktu TEXT NOT NULL,
+        user_id INTEGER REFERENCES users(id),
+        username TEXT,
+        aksi TEXT NOT NULL,
+        keterangan TEXT
+    );
     """)
     conn.commit()
     conn.close()

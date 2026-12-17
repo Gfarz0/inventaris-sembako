@@ -1,0 +1,70 @@
+{% extends "base.html" %}
+{% block title %}Admin{% endblock %}
+
+{% block content %}
+<h1>Admin</h1>
+
+{% if error %}<p class="error">{{ error }}</p>{% endif %}
+{% if sukses %}<p class="sukses">{{ sukses }}</p>{% endif %}
+
+<h2>Pengguna</h2>
+<table>
+    <thead>
+        <tr><th>Username</th><th>Role</th><th>Status</th><th>Aksi</th></tr>
+    </thead>
+    <tbody>
+        {% for u in users %}
+        <tr>
+            <td>{{ u['username'] }}</td>
+            <td>{{ u['role'] }}</td>
+            <td>{% if u['aktif'] %}Aktif{% else %}Nonaktif{% endif %}</td>
+            <td class="aksi">
+                {% if u['aktif'] and u['id'] != g.user['id'] %}
+                <form method="post" action="/admin/user/{{ u['id'] }}/nonaktif"
+                      onsubmit="return confirm('Nonaktifkan akun ini?');">
+                    <button type="submit" class="link-bahaya">Nonaktifkan</button>
+                </form>
+                {% endif %}
+            </td>
+        </tr>
+        {% endfor %}
+    </tbody>
+</table>
+
+<h2>Tambah pengguna</h2>
+<form method="post" class="form">
+    <label>Username
+        <input type="text" name="username" value="{{ form.get('username', '') }}" required>
+    </label>
+    <label>Password (minimal 8 karakter)
+        <input type="password" name="password" autocomplete="new-password" required>
+    </label>
+    <label>Role
+        <select name="role">
+            {% for r in daftar_role %}
+            <option value="{{ r }}" {% if form.get('role') == r %}selected{% endif %}>{{ r }}</option>
+            {% endfor %}
+        </select>
+    </label>
+    <button type="submit">Tambah</button>
+</form>
+
+<h2>Log aktivitas (100 terakhir)</h2>
+<table>
+    <thead>
+        <tr><th>Waktu</th><th>Pengguna</th><th>Aksi</th><th>Keterangan</th></tr>
+    </thead>
+    <tbody>
+        {% for l in log %}
+        <tr>
+            <td>{{ l['waktu'] }}</td>
+            <td>{{ l['username'] or '-' }}</td>
+            <td>{{ l['aksi'] }}</td>
+            <td>{{ l['keterangan'] }}</td>
+        </tr>
+        {% else %}
+        <tr><td colspan="4">Belum ada log.</td></tr>
+        {% endfor %}
+    </tbody>
+</table>
+{% endblock %}

@@ -6,6 +6,7 @@
 <p>
     No. nota: <strong>{{ nota['no_nota'] }}</strong><br>
     Tanggal: {{ nota['tanggal'] }}<br>
+    Dibuat oleh: {{ nota['pembuat'] or '-' }}<br>
     {{ 'Supplier' if nota['jenis'] == 'beli' else 'Pembeli' }}: {{ nota['mitra'] }}
 </p>
 

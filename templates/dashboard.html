@@ -47,7 +47,9 @@
         </li>
         {% endfor %}
     </ul>
+    {% if punya_izin('buat_nota') %}
     <a href="/transaksi/beli">Buat nota pembelian</a>
+    {% endif %}
 </div>
 {% else %}
 <div class="peringatan">Semua stok dalam kondisi aman.</div>

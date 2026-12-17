@@ -5,35 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>{% block title %}Inventaris Sembako{% endblock %}</title>
     <style>
-        .kartu.bahaya { border-left-color: #c0392b; }
-        .kartu.waspada { border-left-color: #e67e22; }
-        .peringatan { background: #fff; padding: 12px 18px; margin-bottom: 16px; }
-        .grafik { background: #fff; padding: 12px 18px; }
-        .baris-grafik { display: flex; align-items: center; margin: 6px 0; }
-        .baris-grafik .label { width: 200px; }
-        .baris-grafik .batang { flex: 1; background: #eef1f4; }
-        .baris-grafik .nilai-bar { width: 50px; text-align: right; font-weight: bold; }
-        .bar { height: 18px; }
-        .badge-jual { background: #27ae60; }
-        .badge-beli { background: #1f4e79; }
-        .rekap { display: flex; gap: 12px; flex-wrap: wrap; margin: 16px 0; }
-        .kartu { flex: 1; min-width: 200px; background: #fff; padding: 14px 18px; border-left: 4px solid #1f4e79; }
-        .kartu .nilai { font-size: 22px; font-weight: bold; margin-top: 6px; }
-        .filter { display: flex; gap: 12px; align-items: flex-end; flex-wrap: wrap; background: #fff; padding: 12px 16px; }
-        .filter label { font-weight: bold; }
-        .filter input, .filter select { display: block; padding: 6px; margin-top: 4px; }
-        .filter button { padding: 8px 16px; background: #1f4e79; color: #fff; border: 0; cursor: pointer; }
-        .form.form-lebar { max-width: 820px; }
-        .form select { width: 100%; padding: 8px; }
-        .aksi a { color: #1f4e79; margin-right: 8px; }
-        .aksi form { display: inline; }
-        .link-bahaya { background: none; border: 0; color: #c0392b; cursor: pointer; padding: 0; font-size: 1em; }
-        .form { background: #fff; padding: 20px; max-width: 480px; }
-        .form label { display: block; margin-bottom: 12px; font-weight: bold; }
-        .form input { display: block; width: 100%; padding: 8px; margin-top: 4px; box-sizing: border-box; }
-        .form button { padding: 10px 20px; background: #1f4e79; color: #fff; border: 0; cursor: pointer; }
-        .error { background: #fdecea; color: #c0392b; padding: 10px; border-left: 4px solid #c0392b; }
-        .tombol { display: inline-block; padding: 8px 14px; background: #1f4e79; color: #fff; text-decoration: none; margin-bottom: 12px; }
+        .sukses { background: #e8f6ee; color: #1e8449; padding: 10px; border-left: 4px solid #27ae60; }
         body { font-family: Arial, sans-serif; margin: 0; background: #f4f6f8; color: #222; }
         nav { background: #1f4e79; padding: 12px 24px; }
         nav a { color: #fff; text-decoration: none; margin-right: 18px; font-weight: bold; }
@@ -46,15 +18,60 @@
         .habis { background: #c0392b; }
         .menipis { background: #e67e22; }
         .aman { background: #27ae60; }
+        .badge-jual { background: #27ae60; }
+        .badge-beli { background: #1f4e79; }
+        .form { background: #fff; padding: 20px; max-width: 480px; }
+        .form.form-lebar { max-width: 820px; }
+        .form label { display: block; margin-bottom: 12px; font-weight: bold; }
+        .form input { display: block; width: 100%; padding: 8px; margin-top: 4px; box-sizing: border-box; }
+        .form select { width: 100%; padding: 8px; }
+        .form button { padding: 10px 20px; background: #1f4e79; color: #fff; border: 0; cursor: pointer; }
+        .error { background: #fdecea; color: #c0392b; padding: 10px; border-left: 4px solid #c0392b; }
+        .tombol { display: inline-block; padding: 8px 14px; background: #1f4e79; color: #fff; text-decoration: none; margin-bottom: 12px; }
+        .aksi a { color: #1f4e79; margin-right: 8px; }
+        .aksi form { display: inline; }
+        .link-bahaya { background: none; border: 0; color: #c0392b; cursor: pointer; padding: 0; font-size: 1em; }
+        .rekap { display: flex; gap: 12px; flex-wrap: wrap; margin: 16px 0; }
+        .kartu { flex: 1; min-width: 200px; background: #fff; padding: 14px 18px; border-left: 4px solid #1f4e79; }
+        .kartu .nilai { font-size: 22px; font-weight: bold; margin-top: 6px; }
+        .kartu.bahaya { border-left-color: #c0392b; }
+        .kartu.waspada { border-left-color: #e67e22; }
+        .filter { display: flex; gap: 12px; align-items: flex-end; flex-wrap: wrap; background: #fff; padding: 12px 16px; }
+        .filter label { font-weight: bold; }
+        .filter input, .filter select { display: block; padding: 6px; margin-top: 4px; }
+        .filter button { padding: 8px 16px; background: #1f4e79; color: #fff; border: 0; cursor: pointer; }
+        .peringatan { background: #fff; padding: 12px 18px; margin-bottom: 16px; }
+        .grafik { background: #fff; padding: 12px 18px; }
+        .baris-grafik { display: flex; align-items: center; margin: 6px 0; }
+        .baris-grafik .label { width: 200px; }
+        .baris-grafik .batang { flex: 1; background: #eef1f4; }
+        .baris-grafik .nilai-bar { width: 50px; text-align: right; font-weight: bold; }
+        .bar { height: 18px; }
+        .pengguna { float: right; color: #fff; }
+        .form-keluar { display: inline; }
+        .form-keluar button { background: none; border: 1px solid #fff; color: #fff; cursor: pointer; padding: 2px 10px; margin-left: 8px; }
     </style>
 </head>
 <body>
-    <nav>
+        <nav>
+        {% if g.user %}
         <a href="/">Dashboard</a>
+        {% if punya_izin('buat_nota') %}
         <a href="/transaksi/beli">Beli</a>
         <a href="/transaksi/jual">Jual</a>
+        {% endif %}
         <a href="/riwayat">Riwayat</a>
         <a href="/barang">Barang</a>
+        {% if punya_izin('kelola_user') %}
+        <a href="/admin">Admin</a>
+        {% endif %}
+        <span class="pengguna">
+            {{ g.user['username'] }} ({{ g.user['role'] }})
+            <form method="post" action="/logout" class="form-keluar">
+                <button type="submit">Keluar</button>
+            </form>
+        </span>
+        {% endif %}
     </nav>
     <main>
         {% block content %}{% endblock %}
